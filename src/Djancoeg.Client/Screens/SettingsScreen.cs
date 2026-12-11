@@ -53,14 +53,16 @@ public sealed class SettingsScreen(App app, Screen? returnTo = null, int tab = 0
         float x = 84 * u, y = 262 * u, rw = 820 * u, rh = 54 * u;
         switch (_tab)
         {
-            case 0: General(ref y, x, rw, rh); break;
+            case 0: General(ref y, x, rw, OperatingSystem.IsAndroid() ? 46 * u : rh); break; // touch rows need the space
             case 1: Graphics(ref y, x, rw, rh, u); break;
             case 3: Online(ref y, x, rw, rh); break;
             default: Accessibility(ref y, x, rw, rh); break;
         }
 
-        // Controls summary card.
+        // Controls summary card (keyboard bindings: meaningless on a touch screen).
         float cx = x + rw + 50 * u;
+        if (!OperatingSystem.IsAndroid() || Controls.PadAvailable)
+        {
         var card = new Rectangle(cx, 262 * u, sw - cx - 70 * u, 300 * u);
         Gui.Panel(card, Theme.Kapur);
         Theme.Text(Theme.Display, S.T("settings.controls").ToUpperInvariant(), new Vector2(card.X + 22 * u, card.Y + 20 * u), 26 * u, Theme.Aspal);
@@ -76,6 +78,7 @@ public sealed class SettingsScreen(App app, Screen? returnTo = null, int tab = 0
         }
         if (Controls.PadAvailable)
             Theme.Text(Theme.BodyBold, S.T("settings.padConnected"), new Vector2(card.X + 22 * u, card.Y + card.Height - 34 * u), 16 * u, Theme.Daun);
+        }
 
         if (Gui.Button(new Rectangle(x, sh - 110 * u, 220 * u, 56 * u), S.T("common.back"), true, 22 * u)) Close();
         App.DrawFooter();
@@ -87,12 +90,33 @@ public sealed class SettingsScreen(App app, Screen? returnTo = null, int tab = 0
         int lang = (int)st.Language;
         if (Gui.Choice(new Rectangle(x, y, w, rh), S.T("settings.language"), ref lang, Languages)) { st.Language = (Language)lang; S.Lang = st.Language; }
         y += rh;
-        float sens = st.MouseSensitivity;
-        if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.sensitivity"), ref sens, 0.1f, 4f, sens.ToString("0.00", Inv))) st.MouseSensitivity = sens;
-        y += rh;
-        float pad = st.GamepadLookSpeed;
-        if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.padLook"), ref pad, 0.3f, 3f, pad.ToString("0.00", Inv))) st.GamepadLookSpeed = pad;
-        y += rh;
+        if (OperatingSystem.IsAndroid())
+        {
+            bool touch = st.TouchControls;
+            if (Gui.Toggle(new Rectangle(x, y, w, rh), S.T("settings.touch"), ref touch)) st.TouchControls = touch;
+            y += rh;
+            float tl = st.TouchLookSpeed;
+            if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.touchLook"), ref tl, 0.3f, 3f, tl.ToString("0.00", Inv))) st.TouchLookSpeed = tl;
+            y += rh;
+            float ts = st.TouchButtonSize;
+            if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.touchSize"), ref ts, 0.6f, 1.6f, (ts * 100).ToString("0", Inv) + "%")) st.TouchButtonSize = ts;
+            y += rh;
+            float to = st.TouchOpacity;
+            if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.touchOpacity"), ref to, 0.15f, 1f, (to * 100).ToString("0", Inv) + "%")) st.TouchOpacity = to;
+            y += rh;
+        }
+        else
+        {
+            float sens = st.MouseSensitivity;
+            if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.sensitivity"), ref sens, 0.1f, 4f, sens.ToString("0.00", Inv))) st.MouseSensitivity = sens;
+            y += rh;
+        }
+        if (!OperatingSystem.IsAndroid() || Controls.PadAvailable)
+        {
+            float pad = st.GamepadLookSpeed;
+            if (Gui.Slider(new Rectangle(x, y, w, rh), S.T("settings.padLook"), ref pad, 0.3f, 3f, pad.ToString("0.00", Inv))) st.GamepadLookSpeed = pad;
+            y += rh;
+        }
         bool inv = st.InvertY;
         if (Gui.Toggle(new Rectangle(x, y, w, rh), S.T("settings.invert"), ref inv)) st.InvertY = inv;
         y += rh;

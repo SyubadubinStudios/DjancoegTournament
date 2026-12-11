@@ -34,11 +34,15 @@ public sealed class SetupScreen(App app, bool host) : Screen(app)
         // Arena cards on the right.
         var arenas = App.Content.Arenas;
         int arenaIndex = Math.Max(0, App.Content.ArenaIndexOf(st.ArenaId));
-        float cx = 880 * u, cy = 210 * u, cw = (sw - cx - 70 * u), ch = 104 * u;
+        float cx = 880 * u, cy = 210 * u, cw = (sw - cx - 70 * u), gap = 14 * u;
+        // Every arena must be on screen (touch screens can't reach a card by keyboard focus): shrink cards to fit.
+        float ch = MathF.Min(104 * u, (GetScreenHeight() - cy - 30 * u) / arenas.Count - gap);
+        gap = MathF.Min(gap, ch * 0.12f);
+        bool compact = ch < 84 * u;
         Theme.Text(Theme.Mono, S.T("setup.arena").ToUpperInvariant(), new Vector2(cx, cy - 30 * u), 16 * u, Theme.Kapur);
         for (int i = 0; i < arenas.Count; i++)
         {
-            var r = new Rectangle(cx, cy + i * (ch + 14 * u), cw, ch);
+            var r = new Rectangle(cx, cy + i * (ch + gap), cw, ch);
             if (Gui.Row(r, i == arenaIndex, out _)) st.ArenaId = arenas[i].Id;
             var a = arenas[i];
             var thumb = App.ArenaThumbnail(a);
@@ -48,6 +52,12 @@ public sealed class SetupScreen(App app, bool host) : Screen(app)
             DrawRectangleLinesEx(dst, 2, Theme.Aspal);
             bool sel = i == arenaIndex;
             float lx = dst.X + dst.Width + 16 * u;
+            if (compact)
+            {
+                float ts = MathF.Min(24 * u, ch * 0.42f);
+                Theme.Text(Theme.Display, S.T(a.Name).ToUpperInvariant(), new Vector2(lx, r.Y + (ch - ts) / 2), ts, sel ? Theme.Aspal : Theme.Kuning);
+                continue;
+            }
             Theme.Text(Theme.Display, S.T(a.Name).ToUpperInvariant(), new Vector2(lx, r.Y + 14 * u), 24 * u, sel ? Theme.Aspal : Theme.Kuning);
             Theme.Paragraph(Theme.Body, S.T(a.Description), new Vector2(lx, r.Y + 48 * u), 17 * u, r.X + cw - lx - 16 * u, sel ? Theme.Aspal : Theme.Kapur, 1.25f);
         }

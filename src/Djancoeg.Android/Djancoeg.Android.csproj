@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Android build of Djancoeg Tournament. Not part of DjancoegTournament.sln (desktop CI has no Android workload):
+      pwsh installer/android/build-android.ps1            # signed .aab (Play) + .apk (sideload) -> artifacts/android/
+    The client sources are compiled in directly; raylib comes from native/<abi>/libraylib.so (installer/android/build-native.ps1)
+    and is started by Android's NativeActivity, which calls back into GameActivity.GameMain.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DjancoegTournament</AssemblyName>
+    <RootNamespace>Djancoeg.Android</RootNamespace>
+    <ApplicationId>com.syubadubin.djancoegtournament</ApplicationId>
+    <ApplicationTitle>Djancoeg Tournament</ApplicationTitle>
+    <!-- versionCode must grow with every Play upload: major*10000 + minor*100 + patch, times 10 for build re-spins. -->
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion>20300</ApplicationVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <NoWarn>$(NoWarn);CA1001;CA2211;CA1863;CA1416;CA1422;XA4218</NoWarn>
+    <AnalysisLevel>latest-minimum</AnalysisLevel>
+    <AndroidStoreUncompressedFileExtensions>.zip</AndroidStoreUncompressedFileExtensions>
+    <!-- Keep reflection-free trimming conservative: content/settings use STJ source generation. -->
+    <TrimMode>partial</TrimMode>
+    <GameDataStage>$(IntermediateOutputPath)gamedata\</GameDataStage>
+    <GameDataZip>$(IntermediateOutputPath)gamedata.zip</GameDataZip>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Djancoeg.Client\**\*.cs" Exclude="..\Djancoeg.Client\bin\**;..\Djancoeg.Client\obj\**;..\Djancoeg.Client\Program.cs" LinkBase="Client" />
+    <!-- Desktop natives from the package (linux-x64 etc.) must not leak into the APK: Android uses our own build. -->
+    <PackageReference Include="Raylib-cs" Version="7.0.2" ExcludeAssets="native" />
+    <ProjectReference Include="..\Djancoeg.Net\Djancoeg.Net.csproj" />
+    <!-- native/<abi>/libraylib.so is picked up by the SDK's default AndroidNativeLibrary glob (abi from the folder name). -->
+  </ItemGroup>
+
+  <!-- Game data (assets + bundled mods) ships as one stored zip and is unpacked to internal storage on first launch. -->
+  <ItemGroup>
+    <GameDataFile Include="..\..\assets\**\*" Exclude="..\..\assets\models\source\**;..\..\assets\icon\*.ico" Dest="assets" />
+    <GameDataFile Include="..\..\mods\**\*" Dest="mods" />
+    <AndroidAsset Include="$(GameDataZip)" Link="Assets\gamedata.zip" />
+  </ItemGroup>
+  <Target Name="PackGameData" BeforeTargets="BeforeBuild;_ComputeAndroidAssetsPaths" Inputs="@(GameDataFile)" Outputs="$(GameDataZip)">
+    <RemoveDir Directories="$(GameDataStage)" />
+    <Copy SourceFiles="@(GameDataFile)" DestinationFiles="@(GameDataFile->'$(GameDataStage)%(Dest)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(GameDataStage)" DestinationFile="$(GameDataZip)" Overwrite="true" />
+  </Target>
+</Project>

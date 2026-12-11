@@ -30,7 +30,10 @@ public static partial class ModLoader
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{1,39}$")]
     private static partial Regex IdPattern();
 
-    public static string DefaultModsDirectory => Path.Combine(AppContext.BaseDirectory, "mods");
+    /// <summary>Folder that holds the bundled <c>assets</c> and <c>mods</c>. The Android host points it at the data it extracts to internal storage.</summary>
+    public static string BaseDirectory { get; set; } = AppContext.BaseDirectory;
+
+    public static string DefaultModsDirectory => Path.Combine(BaseDirectory, "mods");
 
     /// <summary>
     /// Returns a mods folder the player can write to. Portable builds use the folder next to the game; installed builds

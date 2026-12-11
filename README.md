@@ -27,7 +27,7 @@
 | **Views** | First person and third person — press **V** at any time |
 | **Multiplayer** | Practice vs bots, LAN (auto-discovery), online via a master server with NAT punch-through, direct IP, dedicated server, up to 32 players |
 | **Online services** | Encrypted connections (ECDH + AES-GCM), server passwords, admin console & rcon, kick/ban, map/mode votes, career stats & leaderboards, online Workshop |
-| **Cross platform** | Windows, Linux, macOS (x64 / Apple Silicon) — installers for each, .NET 10 + raylib |
+| **Cross platform** | Windows, Linux, macOS (x64 / Apple Silicon), Android (touch controls) — installers for each, .NET 10 + raylib |
 | **Fighters** | 17 built-in: legends, professions, ghosts, animals and memes, each with a signature ability |
 | **Arenas** | Night Market, Bus Terminal, Rice Fields & Watch Post, Kampung Rooftops, Harbour, Old Train Station, Village Office |
 | **Weapons** | 10, from a mosquito racket to a satay fan that blows rockets back at their owner |
@@ -63,6 +63,7 @@ Get the latest release from **[GitHub Releases](https://github.com/SyubadubinStu
 | **Linux (x64)** | [AppImage](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-x86_64.AppImage) · [.deb (Debian/Ubuntu)](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/djancoeg-tournament_amd64.deb) · [Flatpak](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-x86_64.flatpak) | [tar.gz](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-linux-x64.tar.gz) |
 | **macOS 12+ Apple Silicon** | [DjancoegTournament-macOS-arm64.dmg](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-macOS-arm64.dmg) | — |
 | **macOS 12+ Intel** | [DjancoegTournament-macOS-x64.dmg](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-macOS-x64.dmg) | — |
+| **Android 7.0+ (64-bit)** | [DjancoegTournament-android.apk](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-android.apk) (Google Play coming) | — |
 
 - **Windows:** run the setup. It installs per-user (no admin needed), adds Start-menu shortcuts for the game, the dedicated server and the mods folder, and can open the firewall for LAN/online play. SmartScreen may warn because the installer isn't code-signed: choose *More info → Run anyway*.
 - **Linux AppImage:** `chmod +x DjancoegTournament-x86_64.AppImage && ./DjancoegTournament-x86_64.AppImage` (add `--server` to start the dedicated server).
@@ -112,7 +113,7 @@ tests/Djancoeg.Tests   xUnit tests: physics, combat, arenas, bots, protocol, loo
 mods/warung-bakso      Example mod: a meatball seller, a bowl launcher and the Independence Day field
 assets/                Fonts, Rodin art, Blender-built fighters, props, voice lines
 tools/blender          Reproducible character sculpt + rig + animation script
-installer/             Windows (Inno Setup), Linux (AppImage, .deb) and macOS (.app, .dmg) installer builds
+installer/             Windows (Inno Setup), Linux (AppImage, .deb), macOS (.app, .dmg) and Android (.apk, .aab) builds
 distribution/          itch.io (butler) and Steam (ContentBuilder) templates, achievement mapping
 .github/workflows      CI (build + test) and Release (installers for every platform on tag v*)
 ```
@@ -133,7 +134,7 @@ distribution/          itch.io (butler) and Steam (ContentBuilder) templates, ac
 | **Kamera** | Orang pertama dan orang ketiga — tekan **V** kapan saja |
 | **Multiplayer** | Latihan lawan bot, LAN (terdeteksi otomatis), online lewat master server dengan NAT punch-through, IP langsung, dedicated server, sampai 32 pemain |
 | **Layanan online** | Koneksi terenkripsi (ECDH + AES-GCM), password server, konsol admin & rcon, kick/ban, voting arena/mode, statistik karier & papan peringkat, Workshop online |
-| **Lintas platform** | Windows, Linux, macOS (x64 / Apple Silicon) — installer untuk masing-masing, .NET 10 + raylib |
+| **Lintas platform** | Windows, Linux, macOS (x64 / Apple Silicon), Android (kontrol sentuh) — installer untuk masing-masing, .NET 10 + raylib |
 | **Jagoan** | 17 bawaan: legenda, profesi, hantu, hewan, dan meme, masing-masing punya jurus |
 | **Arena** | Pasar Malam Ceria, Terminal Antar Kota, Sawah & Pos Ronda, Atap Kampung, Pelabuhan, Stasiun Kereta Tua, Kantor Kelurahan |
 | **Senjata** | 10, dari raket nyamuk sampai kipas sate yang memantulkan roket ke pemiliknya |
@@ -164,6 +165,7 @@ Ambil rilis terbaru di **[GitHub Releases](https://github.com/SyubadubinStudios/
 | **Linux (x64)** | [AppImage](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-x86_64.AppImage) · [.deb (Debian/Ubuntu)](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/djancoeg-tournament_amd64.deb) · [Flatpak](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-x86_64.flatpak) | [tar.gz](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-linux-x64.tar.gz) |
 | **macOS 12+ Apple Silicon** | [DjancoegTournament-macOS-arm64.dmg](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-macOS-arm64.dmg) | — |
 | **macOS 12+ Intel** | [DjancoegTournament-macOS-x64.dmg](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-macOS-x64.dmg) | — |
+| **Android 7.0+ (64-bit)** | [DjancoegTournament-android.apk](https://github.com/SyubadubinStudios/DjancoegTournament/releases/latest/download/DjancoegTournament-android.apk) (Google Play coming) | — |
 
 - **Windows:** jalankan setup-nya. Pemasangan per pengguna (tanpa admin), membuat pintasan Start menu untuk game, dedicated server, dan folder mod, dan bisa membuka firewall untuk main LAN/online. SmartScreen mungkin memberi peringatan karena installer belum ditandatangani: pilih *More info → Run anyway*.
 - **Linux AppImage:** `chmod +x DjancoegTournament-x86_64.AppImage && ./DjancoegTournament-x86_64.AppImage` (tambahkan `--server` untuk menjalankan dedicated server).

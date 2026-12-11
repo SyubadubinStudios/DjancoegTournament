@@ -48,6 +48,7 @@ public sealed class PlayScreen(App app, Session session) : Screen(app)
     public override void Leave()
     {
         if (_suspended) return;
+        Touch.Update(false, App.Settings);
         _view.Dispose();
         session.Dispose();
         EnableCursor();
@@ -71,6 +72,9 @@ public sealed class PlayScreen(App app, Session session) : Screen(app)
             App.Go(new MessageScreen(App, msg, session.Kind == SessionKind.Join ? new BrowserScreen(App) : new MainMenuScreen(App)));
             return;
         }
+        // Coming back from the home screen: the loop was frozen, so pause instead of dropping the player into a fight.
+        if (OperatingSystem.IsAndroid() && App.Options.Shot is null && _age > 2f && GetFrameTime() > 0.5f && !_view.Paused) { _view.Paused = true; EnableCursor(); }
+        Touch.Update(!_view.Paused && !_view.Chatting && Touch.Available(App.Settings), App.Settings);
         if (!_view.Chatting && Controls.PausePressed)
         {
             _view.Paused = !_view.Paused;
@@ -101,6 +105,7 @@ public sealed class PlayScreen(App app, Session session) : Screen(app)
     public override void Draw()
     {
         _view.Draw();
+        Touch.Draw(App.Settings, _view.LocalDown);
         if (_view.Paused) DrawPause();
     }
 
@@ -147,6 +152,6 @@ public sealed class PlayScreen(App app, Session session) : Screen(app)
         Gui.Panel(r, Theme.Kapur);
         string kind = session.Kind switch { SessionKind.Practice => "PRACTICE", SessionKind.Host => "HOST", _ => "ONLINE" };
         Theme.Text(Theme.Mono, kind + "  ·  " + session.Endpoint, new System.Numerics.Vector2(r.X + 20 * u, r.Y + 20 * u), 16 * u, Theme.Cabe);
-        Theme.Paragraph(Theme.Body, S.T("settings.controlsText"), new System.Numerics.Vector2(r.X + 20 * u, r.Y + 54 * u), 17 * u, r.Width - 40 * u, Theme.Aspal);
+        Theme.Paragraph(Theme.Body, S.T(Touch.Available(App.Settings) ? "settings.controlsTouch" : "settings.controlsText"), new System.Numerics.Vector2(r.X + 20 * u, r.Y + 54 * u), 17 * u, r.Width - 40 * u, Theme.Aspal);
     }
 }

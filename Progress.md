@@ -14,12 +14,25 @@ Current version / Versi sekarang: **2.3.0** · Roadmap / Peta jalan: [PLAN.md](P
 | Weapons / Senjata | 10 built-in + 1 mod |
 | Arenas | 7 built-in + 1 mod |
 | Modes | 5 + campaign (20 stages, 6 bosses) |
-| Packages / Paket | Windows installer + zip, Linux AppImage + .deb + Flatpak + tar.gz, macOS .dmg (arm64, x64), winget/Homebrew manifests |
+| Packages / Paket | Windows installer + zip, Linux AppImage + .deb + Flatpak + tar.gz, macOS .dmg (arm64, x64), Android .aab + .apk (arm64, x86_64), winget/Homebrew manifests |
 | Achievements / Pencapaian | 12 |
 | Languages / Bahasa | English, Bahasa Indonesia (UI, docs, content) |
 | Performance | ~200 FPS (Release, VSync off, 1366×768 integrated GPU, 8 fighters); zero allocations per simulation tick |
 
 ## Log
+
+### 2026-12-12 — Android port + Google Play kit / Port Android + kit Google Play
+
+- [x] `src/Djancoeg.Android` (net10.0-android, min API 24, target 36): NativeActivity hosts the unchanged client; raylib 5.5 built with the NDK for GLES 3 (arm64-v8a, x86_64, 16 KB pages) by `installer/android/build-native.ps1`
+- [x] Shared client changes: `ModLoader.BaseDirectory`, GLSL ES shader adaptation, Android window init, Back button, mobile graphics defaults (Low, 60 % render scale, no MSAA, 4 bots)
+- [x] Touch controls (`Touch.cs`): floating stick, drag-to-aim, fire-and-aim, jump/crouch toggle/ability/weapon, pause/scores/camera/taunt; settings for look speed, size, opacity; native text dialog for text fields
+- [x] Setup screen: arena cards shrink so every arena fits on screen (was unreachable on touch and short screens)
+- [x] `build-android.ps1` (signed AAB + APK, local upload key outside the repo), `deploy-device.ps1` (auto-confirms the installer dialog, installer packages only), `capture-screens.ps1`, release CI job
+- [x] `distribution/playstore`: EN/ID title/short/full description and release notes, 512 icon, adaptive launcher icons, 1024×500 feature graphic, captioned screenshots; data safety + IARC answers; privacy policy `docs/privacy/index.html`; docs `docs/en/android.md`, `docs/id/android.md`
+- [x] Tested on a Huawei MatePad (Android 10 / HarmonyOS 2, 1920×1200): menu, setup, match with bots and touch controls; 13 FPS at desktop defaults, 32-37 FPS with mobile defaults; Back = pause, text dialog opens the keyboard and Enter submits, touch help in the pause panel and cutscene hint; touch buttons hidden while down (except fire/scores/pause)
+- [x] Screenshot mode reads the frame before the buffer swap (EGL back buffer is undefined after it; device captures were plain blue); auto-pause on resume skipped in screenshot mode
+- [x] Play screenshots: 8 per language captured on the tablet, uncropped 16:10 under a caption band (1920×1350)
+- [x] `deploy-device.ps1` also passes Huawei AppGallery's USB-install security scan (only its exact continue button id), then goes Home
 
 ### 2026-11-06 — Press kit / Kit promosi
 

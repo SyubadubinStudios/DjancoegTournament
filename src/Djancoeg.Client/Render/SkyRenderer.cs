@@ -127,7 +127,7 @@ public sealed unsafe class SkyRenderer : IDisposable
     public SkyRenderer(ModelLibrary models)
     {
         _models = models;
-        _shader = Raylib.LoadShaderFromMemory(Vs, Fs);
+        _shader = Raylib.LoadShaderFromMemory(ShaderSource.Adapt(Vs), ShaderSource.Adapt(Fs));
         int L(string n) => Raylib.GetShaderLocation(_shader, n);
         _viewPos = L("viewPos"); _sunDir = L("sunDir"); _zenith = L("zenithColor"); _horizon = L("horizonColor"); _ground = L("groundColor");
         _sunColor = L("sunColor"); _cloudCover = L("cloudCover"); _cloudColor = L("cloudColor"); _night = L("night"); _time = L("time");

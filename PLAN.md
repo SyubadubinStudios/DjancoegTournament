@@ -86,6 +86,16 @@ Status legend / Keterangan: ✅ done/selesai · 🚧 in progress/dikerjakan · �
 - ✅ Online co-op through the master server; co-op guests earn stars (protocol v8 sends the stage); narrated story lines (ElevenLabs) / *main bareng online, tamu dapat bintang, narasi*
 - ✅ Signing hooks (Authenticode, Developer ID + notarization), Flatpak bundle, winget + Homebrew manifests per release, Steamworks behind `-p:Steam=true` / *tanda tangan, Flatpak, winget/Homebrew, Steam*
 
+## v2.4 — "Jempol" (Android) 🚧
+
+- ✅ Android port: .NET for Android hosts the unchanged client through NativeActivity + raylib 5.5 built for GLES 3 (arm64, x86_64, 16 KB pages) / *port Android*
+- ✅ Touch controls (floating stick, drag-to-aim, fire-and-aim, action buttons, size/opacity/look speed), native text dialog, Back button / *kontrol sentuh*
+- ✅ Signed AAB + APK build, USB deploy with installer auto-confirm, device screenshot capture, release CI job / *build AAB/APK, deploy USB, CI*
+- ✅ Google Play kit: EN/ID listing, feature graphic, icons, captioned screenshots, privacy policy, data safety + IARC answers / *kit Google Play*
+- ⬜ Play Console upload (needs the owner's developer account), closed test with 12 testers / *unggah ke Play Console*
+- ✅ Device-tested: ~35 FPS in a 4-bot match on a 2021 mid-range tablet (Huawei MatePad, Android 10) at mobile defaults / *diuji di perangkat: ~35 FPS*
+- ⬜ Touch-friendly arena editor, aim assist option for touch / *editor ramah sentuh, bantuan bidik*
+
 ## Ideas after 2.3 / Ide setelah 2.3
 
 - Real code-signing certificates and a Steam app id (owner accounts needed), then submit winget/Homebrew/Flathub

@@ -1,0 +1,5 @@
+First Android release!
+• The full game: campaign, bosses, co-op, bots and online/LAN multiplayer
+• Touch controls (move stick, drag to aim, action buttons), adjustable in Settings
+• Gamepad support
+• Graphics defaults tuned for phones and tablets

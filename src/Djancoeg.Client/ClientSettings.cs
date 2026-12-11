@@ -24,12 +24,17 @@ public sealed class ClientSettings
     // Controls (action -> binding code, see Controls.cs).
     public Dictionary<string, int> Bindings { get; set; } = new(Controls.Defaults);
     public float GamepadLookSpeed { get; set; } = 1.0f;
+    // Touch screens (Android).
+    public bool TouchControls { get; set; } = true;
+    public float TouchLookSpeed { get; set; } = 1.0f;
+    public float TouchButtonSize { get; set; } = 1.0f;
+    public float TouchOpacity { get; set; } = 0.7f;
 
     // Graphics.
-    public bool Msaa { get; set; } = true;
-    public float RenderScale { get; set; } = 1.0f;
+    public bool Msaa { get; set; } = !OperatingSystem.IsAndroid(); // phones/tablets: fill rate matters more
+    public float RenderScale { get; set; } = OperatingSystem.IsAndroid() ? 0.6f : 1.0f;
     /// <summary>0 = low (4 lights, fewer particles), 1 = medium, 2 = high (16 lights).</summary>
-    public int Quality { get; set; } = 2;
+    public int Quality { get; set; } = OperatingSystem.IsAndroid() ? 0 : 2;
     public bool BlobShadows { get; set; } = true;
 
     // Accessibility.
@@ -60,7 +65,7 @@ public sealed class ClientSettings
     // Last practice / host setup.
     public string ArenaId { get; set; } = "pasar-malam";
     public int Mode { get; set; }
-    public int BotCount { get; set; } = 6;
+    public int BotCount { get; set; } = OperatingSystem.IsAndroid() ? 4 : 6;
     public float BotSkill { get; set; } = 0.5f;
     public int ScoreLimit { get; set; } = 20;
     public int TimeLimitMinutes { get; set; } = 10;

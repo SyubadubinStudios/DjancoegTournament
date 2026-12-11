@@ -1,0 +1,5 @@
+Rilis Android pertama!
+• Game lengkap: kampanye, bos, co-op, bot, dan multiplayer online/LAN
+• Kontrol sentuh (stik gerak, geser untuk membidik, tombol aksi), bisa diatur di Pengaturan
+• Dukungan gamepad
+• Pengaturan grafis bawaan disesuaikan untuk ponsel dan tablet

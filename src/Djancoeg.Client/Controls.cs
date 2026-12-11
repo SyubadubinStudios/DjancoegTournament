@@ -72,8 +72,8 @@ public static class Controls
         _ => IsKeyPressed((KeyboardKey)code),
     };
 
-    public static bool Down(GameAction a) => CodeDown(Binding(a)) || AltDown(a) || PadDown(a);
-    public static bool Pressed(GameAction a) => CodePressed(Binding(a)) || AltPressed(a) || PadPressed(a);
+    public static bool Down(GameAction a) => CodeDown(Binding(a)) || AltDown(a) || PadDown(a) || Touch.IsDown(a);
+    public static bool Pressed(GameAction a) => CodePressed(Binding(a)) || AltPressed(a) || PadPressed(a) || Touch.IsPressed(a);
 
     private static bool AltDown(GameAction a) => a switch
     {
@@ -121,7 +121,7 @@ public static class Controls
         return b != GamepadButton.Unknown && IsGamepadButtonPressed(0, b);
     }
 
-    public static bool PausePressed => IsKeyPressed(KeyboardKey.Escape) || (PadAvailable && IsGamepadButtonPressed(0, GamepadButton.MiddleRight));
+    public static bool PausePressed => IsKeyPressed(KeyboardKey.Escape) || IsKeyPressed(KeyboardKey.Back) || Touch.PausePressed || (PadAvailable && IsGamepadButtonPressed(0, GamepadButton.MiddleRight));
 
     /// <summary>Left stick movement (x = right, y = forward), deadzoned.</summary>
     public static Vector2 PadMove()

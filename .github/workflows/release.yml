@@ -114,9 +114,45 @@ jobs:
           name: installers-macos
           path: artifacts/installers/*
 
+  android:
+    needs: test
+    runs-on: windows-latest
+    env:
+      # Play upload key (repository secrets): base64 of the .keystore, its password and alias. Without them the job
+      # still builds, signed with a throwaway key (fine for testing, not for Play uploads).
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      DJANCOEG_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+      DJANCOEG_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/setup-java@v4
+        with: { distribution: microsoft, java-version: "21" }
+      - name: Android workload
+        run: dotnet workload install android
+      - name: Upload key
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        shell: pwsh
+        run: |
+          $ks = Join-Path $env:RUNNER_TEMP "upload.keystore"
+          [IO.File]::WriteAllBytes($ks, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
+          "DJANCOEG_KEYSTORE=$ks" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: raylib (NDK) + signed .aab/.apk
+        shell: pwsh
+        run: |
+          $env:ANDROID_NDK_HOME = $env:ANDROID_NDK_LATEST_HOME
+          ./installer/android/build-native.ps1
+          ./installer/android/build-android.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-android
+          path: artifacts/android/*
+
   release:
-    needs: [windows, linux, macos]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, macos, android]
+    # Android is a bonus: a failed Android build must not hold back the desktop release.
+    if: startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

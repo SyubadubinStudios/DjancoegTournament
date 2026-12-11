@@ -115,7 +115,7 @@ public sealed unsafe class WorldShader : IDisposable
 
     public WorldShader()
     {
-        Shader = Raylib.LoadShaderFromMemory(Vs, Fs);
+        Shader = Raylib.LoadShaderFromMemory(ShaderSource.Adapt(Vs), ShaderSource.Adapt(Fs));
         _viewPos = Loc("viewPos"); _sunDir = Loc("sunDir"); _sunColor = Loc("sunColor"); _ambient = Loc("ambient");
         _fogColor = Loc("fogColor"); _fogDensity = Loc("fogDensity"); _lightCount = Loc("lightCount");
         _lightPos = Loc("lightPos"); _lightColor = Loc("lightColor"); _pattern = Loc("patternMode"); _emissive = Loc("emissive");

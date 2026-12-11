@@ -9,6 +9,7 @@
 5. [Arsitektur](arsitektur.md) — susunan kode, netcode, performa, dan memori
 6. [Pipeline aset](aset.md) — karakter Blender, aset Rodin, membuat ulang screenshot
 7. [Kampanye, editor & pencapaian](kampanye-dan-editor.md) — Tur Nusantara, editor arena, kehancuran, pencapaian, distribusi
-8. [Kit promosi](../marketing/README.md) — banner, postingan media sosial, kapsul Steam, logo, lembar fakta
+8. [Android](android.md) — kontrol sentuh, build APK/AAB, cara kerja port, Google Play
+9. [Kit promosi](../marketing/README.md) — banner, postingan media sosial, kapsul Steam, logo, lembar fakta
 
 ![Orang ketiga di Sawah & Pos Ronda](../screenshots/game-tps-id-sawah-ronda.png)

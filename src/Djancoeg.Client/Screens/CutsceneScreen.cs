@@ -78,7 +78,7 @@ public sealed class CutsceneScreen(App app, Cutscene scene, Func<Screen> next) :
         string text = CurrentText();
         int shown = Math.Min(text.Length, (int)(_lineT * CharsPerSecond));
         Theme.Paragraph(Theme.BodyBold, text[..shown], new Vector2(80 * u, sh - bar * 1.5f + 30 * u), 30 * u, sw - 160 * u, Theme.Kapur);
-        string hint = $"{_line + 1}/{Math.Max(1, scene.Lines.Count)}   ·   {S.T("cut.hint")}";
+        string hint = $"{_line + 1}/{Math.Max(1, scene.Lines.Count)}   ·   {S.T(OperatingSystem.IsAndroid() ? "cut.hintTouch" : "cut.hint")}";
         Theme.TextRight(Theme.Mono, hint, new Vector2(sw - 40 * u, sh - 40 * u), 16 * u, Theme.Fade(Theme.Kapur, 0.7f));
         Theme.Text(Theme.Mono, Core.GameInfo.CreditId, new Vector2(40 * u, sh - 40 * u), 14 * u, Theme.Fade(Theme.Kapur, 0.45f));
     }

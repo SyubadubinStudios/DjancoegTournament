@@ -77,9 +77,13 @@ public sealed class Session : IDisposable
         Client.Update();
         if (inputEnabled && !Autopilot)
         {
-            var md = Raylib.GetMouseDelta();
+            // On touch screens finger 0 doubles as the mouse; looking comes from the touch layer instead.
+            var md = OperatingSystem.IsAndroid() ? System.Numerics.Vector2.Zero : Raylib.GetMouseDelta();
             float sens = 0.0022f * settings.MouseSensitivity;
             var look = Controls.PadLook() * (3.2f * settings.GamepadLookSpeed * dt);
+            // A full-width swipe turns about 180 degrees, whatever the screen resolution.
+            var swipe = Touch.ConsumeLook() * (3.3f * settings.TouchLookSpeed / MathF.Max(1, Raylib.GetScreenWidth()));
+            look += new System.Numerics.Vector2(swipe.X, -swipe.Y);
             Yaw -= md.X * sens + look.X;
             Pitch += (settings.InvertY ? md.Y : -md.Y) * sens + (settings.InvertY ? -look.Y : look.Y);
             Pitch = Math.Clamp(Pitch, -1.5f, 1.5f);
@@ -116,7 +120,7 @@ public sealed class Session : IDisposable
         if (Controls.Down(GameAction.Back)) fwd -= 1;
         if (Controls.Down(GameAction.Right)) right += 1;
         if (Controls.Down(GameAction.Left)) right -= 1;
-        var stick = Controls.PadMove();
+        var stick = Controls.PadMove() + Touch.Move;
         fwd = Math.Clamp(fwd + stick.Y, -1, 1);
         right = Math.Clamp(right + stick.X, -1, 1);
         var b = _latched;

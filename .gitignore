@@ -433,3 +433,8 @@ mods/settings.json
 mods/_inbox/
 *.djmod
 *_History.json
+
+# Android native build scratch (raylib sources/objects)
+/build/
+/src/Djancoeg.Android/gamedata/
+/src/Djancoeg.Android/gamedata.zip

@@ -60,7 +60,7 @@ public sealed class App : IDisposable
         S.Lang = Settings.Language;
         Controls.Settings = Settings;
         if (Settings.PlayerKey.Length == 0) { Settings.PlayerKey = Guid.NewGuid().ToString("N"); Settings.Save(); }
-        AssetsDir = Path.Combine(AppContext.BaseDirectory, "assets");
+        AssetsDir = Path.Combine(ModLoader.BaseDirectory, "assets");
         ModsDir = ResolveModsDir();
         ReloadContent();
     }
@@ -72,8 +72,9 @@ public sealed class App : IDisposable
     private static string ResolveModsDir()
     {
         if (Environment.GetEnvironmentVariable("DJANCOEG_MODS") is { Length: > 0 } custom) return custom;
-        string baseDir = AppContext.BaseDirectory;
-        bool packaged = Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 }
+        string baseDir = ModLoader.BaseDirectory;
+        bool packaged = OperatingSystem.IsAndroid()
+            || Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 }
             || baseDir.Contains(".app/Contents/", StringComparison.Ordinal)
             || File.Exists(Path.Combine(baseDir, "installed.marker"));
         return ModLoader.ResolveWritableModsDirectory(ModLoader.DefaultModsDirectory, Path.Combine(ClientSettings.Folder, "mods"), packaged);
@@ -95,13 +96,22 @@ public sealed class App : IDisposable
         flags |= Options.Shot is null ? ConfigFlags.ResizableWindow : ConfigFlags.UndecoratedWindow;
         SetConfigFlags(flags);
         SetTraceLogLevel(TraceLogLevel.Warning);
-        InitWindow(Options.Width, Options.Height, $"{GameInfo.Name} - {GameInfo.Tagline}");
-        FitWindowToMonitor();
-        SetWindowMinSize(960, 540);
-        SetExitKey(KeyboardKey.Null);
-        var icon = Path.Combine(AssetsDir, "icon", "djancoeg-icon.png");
-        if (File.Exists(icon)) { var img = LoadImage(icon); SetWindowIcon(img); UnloadImage(img); }
-        if (Settings.Fullscreen && Options.Shot is null) ToggleFullscreen();
+        if (OperatingSystem.IsAndroid())
+        {
+            // The native activity owns a full-screen surface: render at the display's own resolution.
+            InitWindow(0, 0, GameInfo.Name);
+            SetExitKey(KeyboardKey.Null);
+        }
+        else
+        {
+            InitWindow(Options.Width, Options.Height, $"{GameInfo.Name} - {GameInfo.Tagline}");
+            FitWindowToMonitor();
+            SetWindowMinSize(960, 540);
+            SetExitKey(KeyboardKey.Null);
+            var icon = Path.Combine(AssetsDir, "icon", "djancoeg-icon.png");
+            if (File.Exists(icon)) { var img = LoadImage(icon); SetWindowIcon(img); UnloadImage(img); }
+            if (Settings.Fullscreen && Options.Shot is null) ToggleFullscreen();
+        }
 
         Theme.Load(AssetsDir);
         Shader = new WorldShader();
@@ -141,13 +151,15 @@ public sealed class App : IDisposable
             BeginDrawing();
             _screen.Draw();
             if (Options.Shot is null) Achievements.DrawToast(dt, this);
-            EndDrawing();
 
+            // Screenshot mode: read the frame before the buffer swap. After EndDrawing the back buffer is
+            // undefined on EGL (Android returns just the clear colour), so flush the batch and grab it here.
             if (Options.Shot is not null)
             {
                 shotTimer += dt;
                 if (shotTimer >= Options.ShotDelay && _screen.ReadyForScreenshot)
                 {
+                    Rlgl.DrawRenderBatchActive();
                     var img = LoadImageFromScreen();
                     var path = Path.GetFullPath(Options.ShotOut ?? $"{Options.Shot}.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -157,6 +169,7 @@ public sealed class App : IDisposable
                     _quit = true;
                 }
             }
+            EndDrawing();
         }
         _screen.Leave();
         if (Options.Shot is null) Settings.Save(); // screenshot runs must not change the player's settings

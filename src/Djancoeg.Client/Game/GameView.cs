@@ -63,6 +63,8 @@ public sealed partial class GameView : IDisposable
     public bool ForceScoreboard { get; set; }
     public bool Chatting { get; private set; }
     public Session Session => _session;
+    /// <summary>True while the local fighter is down (touch UI then shows only fire/scores/pause).</summary>
+    public bool LocalDown => _latest is not null && _latest.TryGetPlayer(_session.Client.LocalId, out var p) && !p.Has(NetPlayerFlags.Alive);
 
     public GameView(App app, Session session)
     {

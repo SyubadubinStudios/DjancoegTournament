@@ -31,6 +31,14 @@ public sealed class Gui
     public Action? OnHover { get; set; }
     public Action? OnClick { get; set; }
 
+    /// <summary>
+    /// Platforms without a physical keyboard (Android) edit text in a native dialog: called with the field's label,
+    /// current value and max length when a text field is tapped. The answer comes back through <see cref="SubmitText"/>.
+    /// </summary>
+    public static Action<string, string, int, Action<string>>? TextPrompt { get; set; }
+    private readonly System.Collections.Concurrent.ConcurrentQueue<(int Slot, string Text)> _submitted = new();
+    private (int Slot, string Text)? _pendingText;
+
     public void BeginFrame(float dt)
     {
         Dt = dt;
@@ -43,7 +51,7 @@ public sealed class Gui
         if (!MouseDown) _dragSlot = -1;
         bool pad = Raylib.IsGamepadAvailable(0);
         Confirm = Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.KpEnter) || (pad && Raylib.IsGamepadButtonPressed(0, GamepadButton.RightFaceDown));
-        Back = Raylib.IsKeyPressed(KeyboardKey.Escape) || (pad && Raylib.IsGamepadButtonPressed(0, GamepadButton.RightFaceRight));
+        Back = Raylib.IsKeyPressed(KeyboardKey.Escape) || Raylib.IsKeyPressed(KeyboardKey.Back) || (pad && Raylib.IsGamepadButtonPressed(0, GamepadButton.RightFaceRight));
         PadLeft = pad && Raylib.IsGamepadButtonPressed(0, GamepadButton.LeftFaceLeft);
         PadRight = pad && Raylib.IsGamepadButtonPressed(0, GamepadButton.LeftFaceRight);
 
@@ -65,7 +73,7 @@ public sealed class Gui
     }
 
     /// <summary>Call when switching screens so focus starts at the first widget.</summary>
-    public void Reset() { Focus = 0; _slotCount = 0; _slot = 0; TextFocus = -1; }
+    public void Reset() { Focus = 0; _slotCount = 0; _slot = 0; TextFocus = -1; _pendingText = null; _submitted.Clear(); }
 
     private int Next() => _slot++;
 
@@ -210,10 +218,24 @@ public sealed class Gui
     {
         int slot = Next();
         bool clicked = Interact(slot, r, out bool focused);
+        if (clicked && TextPrompt is { } prompt)
+        {
+            prompt(label, value, maxLength, text => _submitted.Enqueue((slot, text)));
+            clicked = false;
+        }
         if (clicked) TextFocus = slot;
         if (!focused && TextFocus == slot) TextFocus = -1;
-        bool editing = focused;
+        bool editing = focused && TextPrompt is null;
         bool changed = false;
+        if (_pendingText is null && _submitted.TryDequeue(out var got)) _pendingText = got;
+        if (_pendingText is { } p && p.Slot == slot)
+        {
+            _pendingText = null;
+            string text = p.Text.Length > maxLength ? p.Text[..maxLength] : p.Text;
+            // Fonts only cover Latin-1, so drop anything outside it (emoji keyboards, other scripts).
+            text = new string(text.Where(c => c >= 32 && c < 256).ToArray());
+            if (text != value) { value = text; changed = true; }
+        }
         if (editing)
         {
             int ch;
